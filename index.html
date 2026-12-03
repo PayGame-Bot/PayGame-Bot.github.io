@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayGame Bot — локальный бот для автоматизации продаж на PayGame</title>
+  <meta name="description" content="Локальный бот для PayGame: запрос отзыва, приветствие покупателя, команды, проверка Gaijin, ответы на отзывы, автовыдача и поднятие лотов.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://blackrussiaegor4ik-design.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PayGame Bot — бот для PayGame">
+  <meta property="og:description" content="Автоматизация продаж на PayGame: все функции, плюсы и минусы.">
+  <meta property="og:url" content="https://blackrussiaegor4ik-design.github.io/">
+  <style>
+    :root{--bg:#070b18;--card:rgba(17,24,49,.72);--text:#f0f4ff;--muted:#a9b6d9;--accent:#22d3ee;--tg:#a855f7;--warn:#fbbf24;--bad:#fb7185;--line:rgba(139,92,246,.28)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(700px 500px at 8% 0%,rgba(34,211,238,.10),transparent 60%),radial-gradient(700px 600px at 92% 22%,rgba(139,92,246,.12),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(59,130,246,.08),transparent 60%),var(--bg);color:var(--text);line-height:1.65}
+    .wrap{max-width:900px;margin:0 auto;padding:0 20px 60px;position:relative;z-index:1}
+     .bg-wave{position:fixed;inset:-40%;z-index:0;pointer-events:none;background:radial-gradient(circle at 22% 18%,rgba(34,211,238,.13),transparent 42%),radial-gradient(circle at 78% 30%,rgba(139,92,246,.14),transparent 42%),radial-gradient(circle at 50% 82%,rgba(59,130,246,.10),transparent 45%);animation:waveMove 18s ease-in-out infinite alternate;will-change:transform}
+     @keyframes waveMove{0%{transform:translate3d(-10%,-8%,0) scale(1)}100%{transform:translate3d(11%,9%,0) scale(1.15)}}
+     .glow{position:fixed;border-radius:50%;pointer-events:none;z-index:0;opacity:.32;animation:float 14s ease-in-out infinite;will-change:transform}
+     .g1{width:340px;height:340px;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%);top:8%;left:-90px;animation-duration:14s}
+     .g2{width:380px;height:380px;background:radial-gradient(circle,rgba(139,92,246,.35),transparent 70%);top:38%;right:-110px;animation-duration:17s;animation-delay:-5s}
+     .g3{width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,.32),transparent 70%);bottom:5%;left:22%;animation-duration:15s;animation-delay:-8s}
+     @keyframes float{0%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(90px,-70px,0) scale(1.1)}66%{transform:translate3d(-70px,60px,0) scale(.94)}100%{transform:translate3d(0,0,0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){.bg-wave,.glow{animation:none}}
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(10,15,35,.93),rgba(7,11,24,.93));box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 -1px 0 rgba(167,139,250,.28);padding:22px 0;border-bottom:1px solid rgba(167,139,250,.28);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    section[id],h2[id]{scroll-margin-top:90px}
+    .logo{font-weight:800;letter-spacing:.4px;color:#67e8f9;text-shadow:0 0 12px rgba(34,211,238,.45)}
+    nav a{color:#b9c9e4;text-decoration:none;font-size:14px;margin-left:16px;transition:.2s}
+    nav a:hover{text-shadow:0 0 10px currentColor}
+    nav a:nth-child(1):hover{color:#67e8f9}
+    nav a:nth-child(2):hover{color:#c4b5fd}
+    nav a:nth-child(3):hover{color:#22d3ee}
+    nav a:nth-child(4):hover{color:#f9a8d4}
+    nav a:nth-child(5):hover{color:#fcd34d}
+    .hero{padding:56px 0 32px;text-align:center}
+    .badge{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#c4b5fd;border:1px solid rgba(167,139,250,.6);border-radius:30px;padding:5px 12px;margin-bottom:18px;box-shadow:0 0 20px rgba(139,92,246,.2),inset 0 0 14px rgba(139,92,246,.08);text-shadow:0 0 10px rgba(167,139,250,.45)}
+    h1{font-size:clamp(30px,6vw,50px);margin:0 0 14px;line-height:1.25;padding-bottom:.08em;color:#a5f3fc;text-shadow:0 0 22px rgba(139,92,246,.35)}
+    .lead{font-size:18px;color:var(--muted);max-width:700px;margin:0 auto 26px}
+    .btn{display:inline-block;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;margin:4px;transition:.2s}
+    .btn-tg{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 0 26px rgba(139,92,246,.4)}
+    .btn-ghost{background:transparent;color:#e0f2fe;border:1px solid rgba(34,211,238,.5)}
+    .btn:hover{filter:brightness(1.1);box-shadow:0 0 30px rgba(167,139,250,.42);transform:translateY(-1px)}
+    h2{font-size:25px;margin:42px 0 14px;display:flex;align-items:center;gap:10px;color:#a5f3fc;text-shadow:0 0 18px rgba(34,211,238,.25)}
+    .card{background:rgba(15,23,49,.85);border:1px solid rgba(139,92,246,.24);border-radius:14px;padding:24px;margin:14px 0;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+    .num{color:#c4b5fd;font-size:12px;font-weight:800;letter-spacing:1px;text-shadow:0 0 10px rgba(167,139,250,.5)}
+    .card h3{margin:6px 0 10px;font-size:19px}
+    ul{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+    li{margin:5px 0}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .step{background:rgba(15,23,49,.85);border:1px solid rgba(34,211,238,.22);border-radius:14px;padding:20px}
+    .step .num{color:#67e8f9;text-shadow:0 0 10px rgba(34,211,238,.5)}
+    .step h3{margin:6px 0;font-size:16px}
+    .step p{margin:0;color:var(--muted);font-size:14px}
+    .plus{border-left:3px solid var(--accent)}
+    .minus{border-left:3px solid var(--bad)}
+    .solve{border-left:3px solid var(--tg)}
+    .warn{color:var(--warn);font-weight:600;text-shadow:0 0 8px rgba(252,211,77,.3)}
+    .note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding-left:14px;margin:20px 0}
+    code{background:#0d1420;border:1px solid var(--line);padding:2px 6px;border-radius:5px;font-size:13px;color:#a7e8ff}
+    a.inline{color:var(--tg);text-shadow:0 0 8px rgba(125,211,252,.3)}
+    .price{text-align:center;background:linear-gradient(135deg,rgba(30,27,75,.9),rgba(15,23,49,.92));border:1px solid rgba(167,139,250,.55);border-radius:16px;padding:34px 24px;margin-top:26px;box-shadow:0 0 42px rgba(139,92,246,.22)}
+    .price h2{justify-content:center;margin:0 0 10px}
+    footer{text-align:center;color:var(--muted);font-size:12px;border-top:1px solid rgba(167,139,250,.22);padding-top:28px;margin-top:40px}
+    @media(max-width:520px){nav{display:none}.hero{padding-top:34px}}
+  </style>
+</head>
+<body>
+  <div class="bg-wave"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+  <div class="wrap">
+    <header>
+      <div class="logo">PayGame Bot</div>
+      <nav>
+        <a href="#how">Как работает</a>
+        <a href="#features">Функции</a>
+        <a href="#plus">Плюсы</a>
+        <a href="#minus">Минусы</a>
+        <a href="#price">Цена</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="badge">Локальный бот для PayGame</span>
+        <h1>PayGame Bot</h1>
+        <p class="lead">Привет, друзья 👋 Сделал локального бота для автоматизации продаж на площадке PayGame. Он работает на вашем компьютере и берёт на себя большинство рутинных функций. Всё доведено до стабильной работы: каждая функция проверена, работает быстро и без сбоев.</p>
+        <div>
+          <a class="btn btn-tg" href="https://t.me/PayGame_API_Bot">@PayGame_API_Bot</a>
+          <a class="btn btn-ghost" href="#features">Смотреть функции</a>
+        </div>
+      </section>
+
+      <div class="card">
+        <h3>⚠️ VirusTotal ошибается</h3>
+        <p>Метка трояна — ложное срабатывание. Файл не содержит вирусов и не представляет угрозы: это ошибка анализа, а не реальная зараза.</p>
+        <p>Я уже пытаюсь сообщить об этом модераторам и самим разработчикам VirusTotal, чтобы снять ошибочную метку. Проверьте файл сами: <a class="inline" href="https://www.virustotal.com/">VirusTotal</a>. Если после чтения отчёта останутся вопросы — пишите в Telegram, всё объясню по делу.</p>
+      </div>
+
+      <h2 id="how">▎Как это работает</h2>
+      <div class="steps">
+        <div class="step"><div class="num">ШАГ 1</div><h3>Откройте файл .exe</h3><p>Файл можно проверить в VirusTotal перед запуском.</p></div>
+        <div class="step"><div class="num">ШАГ 2</div><h3>Настройте текст</h3><p>Всё редактируется в настройках: тексты, команды и другое.</p></div>
+        <div class="step"><div class="num">ШАГ 3</div><h3>Запустите</h3><p>Бот сразу начинает работать. Если что-то пошло не так — нажмите Ctrl+C.</p></div>
+        <div class="step"><div class="num">СТАТИСТИКА</div><h3>Меню при остановке</h3><p>Показывает заказы, количество отправленных сообщений, отзывы с оценками и многое другое (Ctrl+C).</p></div>
+      </div>
+
+      <h2 id="features">▎Функции бота</h2>
+
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Запрос отзыва после сделки</h3>
+        <ul>
+          <li>Когда покупатель подтверждает получение товара, бот отправляет одно вежливое сообщение с просьбой оставить отзыв.</li>
+          <li>Ссылка ведёт только на <a class="inline" href="https://paygame.ru/orders">paygame.ru/orders</a>.</li>
+          <li>Текст полностью редактируется в настройках.</li>
+          <li>По одному заказу сообщение уходит один раз — повторов нет.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Приветствие покупателя</h3>
+        <ul>
+          <li>Если покупатель впервые написал в чат сделки, бот один раз приветствует его.</li>
+          <li>Текст редактируется в настройках.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Команды в чате</h3>
+        <ul>
+          <li><code>/помощь</code> — что делать, если не получается войти в аккаунт (пробел перед логином, переустановка лаунчера);</li>
+          <li><code>/проверка</code> — запуск проверки данных Gaijin (по желанию можно удалить команду);</li>
+          <li>свои команды — можно добавлять в настройках.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">04</div>
+        <h3>Проверка аккаунта Gaijin (для продавцов по War Thunder)</h3>
+        <ul>
+          <li>Покупатель отправляет данные строго в формате <code>логин;пароль</code> — можно спойлером.</li>
+          <li>Бот открывает Gaijin в скрытом браузере с маскировкой автоматизации и показывает прогресс в процентах.</li>
+          <li>Если появляется капча — присылает её скриншотом, покупатель отвечает символами, и вход продолжается в том же сеансе.</li>
+          <li>Успех определяется по входу в личный кабинет: <code>store.gaijin.net/user.php</code> → «Мой профиль».</li>
+          <li>Результат: «Данные верные», «Данные неверные» или «Не удалось проверить».</li>
+          <li>После трёх неверных попыток бот просит заново написать <code>/проверка</code>.</li>
+          <li>Пароль не сохраняется — хранится только логин и время проверки.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">05</div>
+        <h3>Ответы на отзывы</h3>
+        <ul>
+          <li>Бот следит за полем <code>reviewed</code> в деталях заказа.</li>
+          <li>Если отзыв новый или оценка изменилась (5 → 4 → 3 …), отправляется текст для этой оценки.</li>
+          <li>На ту же оценку второй раз бот не отвечает.</li>
+          <li>Тексты для 1–5 звёзд и <code>default</code> редактируются в настройках.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">06</div>
+        <h3>Автовыдача аккаунтов (перевыставление товара после покупки)</h3>
+        <ul>
+          <li>Склад — списки аккаунтов по ID лота.</li>
+          <li>После новой покупки бот берёт следующий аккаунт, отправляет его покупателю и сдвигает указатель.</li>
+          <li>Если включено <code>recreateAfterRefill</code>, лот после выдачи пересоздаётся.</li>
+          <li>История хранится 7 дней и синхронизируется с сайтом.</li>
+          <li>Пункт «очистить историю автовыдачи» чистит только локальные данные и на 30 минут запрещает подтягивать историю с сайта — удобно перед передачей файлов.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">07</div>
+        <h3>Поднятие лотов</h3>
+        <ul>
+          <li>сразу после покупки;</li>
+          <li>по расписанию — интервал, часы начала и конца;</li>
+          <li>вручную — «поднять сейчас» или «через N минут»;</li>
+          <li>жёсткий лимит — не больше 15 поднятий в сутки (зависит от титула);</li>
+          <li>скрытие и показ лота;</li>
+          <li>пересоздание лота.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">08</div>
+        <h3>Защита от дублей и сбоев</h3>
+        <ul>
+          <li>Не даёт запустить два монитора — не бывает двойных сообщений.</li>
+          <li>Все действия помечаются в файле: по заказу, чату и оценке бот отвечает один раз.</li>
+          <li>При каждом запуске сохраняются снимки конфигов в <code>data\versions</code> — до 30 версий. Можно откатить испорченный текст.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="num">09</div>
+        <h3>Управление</h3>
+        <ul>
+          <li><code>START-LIVE.bat</code> — авто-вход;</li>
+          <li><code>PayGame Bot.exe</code> — лаунчер с анимированным фоном, кнопками и эффектом наведения;</li>
+          <li><code>PayGameBot-Setup.exe</code> — установщик одним файлом: распаковывает весь проект в выбранную папку;</li>
+          <li>батники в папке <code>changes</code> — для правки текстов.</li>
+        </ul>
+      </div>
+
+      <h2 id="plus">➕ Плюсы</h2>
+      <div class="card plus">
+        <ul>
+          <li>Работает локально — никакие данные не уходят к третьим лицам.</li>
+          <li>Запросы каждые 2,5 секунды — сообщения и ответы уходят мгновенно, без риска игнорирования и блокировки аккаунта.</li>
+          <li>Настройки позволяют «забыть» об обслуживании клиентов: быстрые команды и подсказки покупателю уже встроены.</li>
+          <li>Как подтвердили в поддержке, использование бота не влечёт блокировки аккаунта.</li>
+          <li>Обновления при обнаружении багов и ошибок.</li>
+          <li>Версия доведена до идеала — ошибок и багов не обнаружено.</li>
+        </ul>
+      </div>
+
+      <h2 id="minus">➖ Минусы</h2>
+      <div class="card minus">
+        <ul>
+          <li>Версия локальная — для работы нужен включённый компьютер.</li>
+        </ul>
+      </div>
+      <div class="card solve">
+        <h3>🗝 Решение</h3>
+        <ul>
+          <li>Запустить бот на бесплатном или платном хостинге.</li>
+        </ul>
+      </div>
+      <div class="card minus">
+        <h3>‼️ Проблемы</h3>
+        <ul>
+          <li>На большинстве бесплатных хостингов нельзя захостить код с запросами чаще 5 минут — потребуется его изменение.</li>
+          <li>При ошибке выставления кода возможна утечка данных: доступ к вашему аккаунту PayGame и риск его блокировки.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p>Скорее всего выставлю бесплатную версию с ограниченным функционалом.</p>
+      </div>
+
+      <section class="price" id="price">
+        <h2>💬 За ценой пишите в сообщения каналу</h2>
+        <p class="lead">Напиши в Telegram — расскажу подробнее и отвечу на вопросы.</p>
+        <a class="btn btn-tg" href="https://t.me/PayGame_API_Bot">@PayGame_API_Bot</a>
+      </section>
+
+      <p class="note">Бот не является официальным сервисом PayGame.</p>
+    </main>
+
+    <footer>© 2026 PayGame Bot</footer>
+  </div>
+</body>
+</html>
